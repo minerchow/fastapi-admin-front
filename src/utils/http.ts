@@ -106,6 +106,7 @@ service.interceptors.request.use(
   (error: any) => {
     // 处理请求错误
     console.error("请求错误:", error);
+    return Promise.reject(error);
   }
 );
 

@@ -1,12 +1,13 @@
 import { Button, Layout, Menu, Spin } from "antd";
 import type { MenuProps } from "antd";
 import { observer } from "mobx-react";
-import { Suspense, useEffect } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { Link, Outlet, useLocation } from "react-router-dom";
-import NoPermission from "../components/NoPermission";
 import { useStore } from "@/store";
 import { collectNavPaths } from "@/store/menu";
 import type { MenuTreeNode } from "@/types/menu";
+
+const NoPermission = lazy(() => import("@/components/NoPermission"));
 
 const { Sider, Content } = Layout;
 
@@ -26,6 +27,24 @@ const toMenuItems = (nodes: MenuTreeNode[]): MenuItem[] =>
     }
     return { key: node.path, label: <Link to={node.path}>{node.name}</Link> };
   });
+
+// 找到 targetPath 在菜单树中的所有祖先 key，作为刷新后应展开的父级
+const findMenuAncestors = (
+  nodes: MenuTreeNode[],
+  targetPath: string
+): string[] => {
+  for (const node of nodes) {
+    if (node.path === targetPath) return [];
+    if ((node.children ?? []).some((c) => c.path === targetPath)) {
+      return [node.path];
+    }
+    const deeper = findMenuAncestors(node.children ?? [], targetPath);
+    if (deeper.length > 0) {
+      return [node.path, ...deeper];
+    }
+  }
+  return [];
+};
 
 const centerStyle: React.CSSProperties = {
   display: "flex",
@@ -90,6 +109,7 @@ function Index() {
           mode="inline"
           items={toMenuItems(menuStore.nav)}
           selectedKeys={[pathname]}
+          defaultOpenKeys={findMenuAncestors(menuStore.nav, pathname)}
         />
       </Sider>
       <Content style={{ padding: "24px" }}>
@@ -100,7 +120,9 @@ function Index() {
             <Outlet />
           </Suspense>
         ) : (
-          <NoPermission />
+          <Suspense fallback={null}>
+            <NoPermission />
+          </Suspense>
         )}
       </Content>
     </Layout>
