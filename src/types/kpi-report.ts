@@ -18,7 +18,8 @@ export interface ICallKpiTargetListParams {
   id?: number;
 }
 
-export interface ICallKpiTargetListResponse extends DirectPageResponse<ICallKpiTargetList> {
+export interface ICallKpiTargetListResponse
+  extends DirectPageResponse<ICallKpiTargetList> {
   list: ICallKpiTargetList[];
   total: number;
 }
