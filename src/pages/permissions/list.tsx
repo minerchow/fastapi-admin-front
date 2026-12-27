@@ -87,7 +87,6 @@ const List = () => {
     try {
       const res = editingPermission
         ? await updatePermission(editingPermission.id, {
-            code: values.code,
             name: values.name,
             description: values.description || null,
           })
@@ -215,7 +214,11 @@ const List = () => {
           <Form.Item
             label="权限编码"
             name="code"
-            extra="后端按编码鉴权，修改已存在的编码会使已分配的角色失效"
+            extra={
+              editingPermission
+                ? "权限编码创建后不可修改"
+                : "编码格式应为 module:action，如 role:read"
+            }
             rules={[
               { required: true, message: "请输入权限编码" },
               { max: 100, message: "权限编码不能超过 100 个字符" },
@@ -225,7 +228,11 @@ const List = () => {
               },
             ]}
           >
-            <Input placeholder="如 role:assign_permission" maxLength={100} />
+            <Input
+              placeholder="如 role:assign_permission"
+              maxLength={100}
+              disabled={!!editingPermission}
+            />
           </Form.Item>
           <Form.Item
             label="权限名称"

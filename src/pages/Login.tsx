@@ -1,9 +1,10 @@
-import { useState, type CSSProperties } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { observer } from "mobx-react";
 import { Button, Card, Form, Input, message } from "antd";
 import { login } from "@/api/user";
 import rootStore from "@/store";
+import { clearNavCache } from "@/store/menu";
 import { LoginParams } from "@/types/user";
 
 const LoginForm = () => {
@@ -62,6 +63,10 @@ const LoginForm = () => {
 
 const Login = () => {
   const { userStore } = rootStore;
+  // 挂载即清导航缓存：无论从哪条路径来到登录页，都不许带着上一任账号的菜单进入下一个会话。
+  useEffect(() => {
+    clearNavCache();
+  }, []);
   if (userStore.isLogin && userStore.user) {
     return (
       <div className="login-page" style={pageStyle}>

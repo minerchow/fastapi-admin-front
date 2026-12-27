@@ -58,7 +58,7 @@ function Index() {
   const { menuStore } = useStore();
 
   useEffect(() => {
-    // 每次布局挂载都重新拉：菜单是按当前账号的权限裁剪出来的视图，不能缓存
+    // 读 sessionStorage 缓存（有则不请求），缓存由登录页挂载时清除、菜单管理页写操作后强制回源
     menuStore.fetchNav();
   }, [menuStore]);
 

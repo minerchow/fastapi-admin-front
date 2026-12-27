@@ -14,7 +14,6 @@ export interface PermissionCreateBody {
 }
 
 export interface PermissionUpdateBody {
-  code?: string;
   name?: string;
   description?: string | null;
 }
