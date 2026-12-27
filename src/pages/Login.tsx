@@ -18,7 +18,7 @@ const LoginForm = () => {
       if (res.code === 200 && res.data) {
         rootStore.userStore.setLoginResult(res.data);
         message.success(res.message || "登录成功");
-        navigate("/home", { replace: true });
+        navigate("/admin", { replace: true });
       } else {
         message.error(res.message || "登录失败");
       }
@@ -72,8 +72,8 @@ const Login = () => {
       <div className="login-page" style={pageStyle}>
         <Card title="已登录" style={cardStyle}>
           <p>当前登录用户：{userStore.user.username}</p>
-          <Button type="primary" href="/home" block size="large">
-            进入首页
+          <Button type="primary" href="/admin" block size="large">
+            进入后台
           </Button>
           <Button
             block
